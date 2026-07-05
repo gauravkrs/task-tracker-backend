@@ -1,6 +1,7 @@
 import { prisma } from "../../config/prisma.js";
 import { ApiError } from "../../utils/apiError.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import { notifyCommentAdded } from "../../utils/notify.js";
 
 const getTaskWithMembership = async (taskId, userId) => {
   const task = await prisma.task.findUnique({ where: { id: taskId } });
@@ -35,6 +36,27 @@ export const createComment = asyncHandler(async (req, res) => {
       author: { select: { id: true, name: true, email: true } }
     }
   });
+
+  const task = await prisma.task.findUnique({
+    where: { id: taskId },
+    select: { title: true, assigneeId: true, createdById: true, projectId: true }
+  });
+
+  if (task) {
+    const notifiedUserIds = new Set<string>();
+    if (task.assigneeId && task.assigneeId !== req.user.id) notifiedUserIds.add(task.assigneeId);
+    if (task.createdById && task.createdById !== req.user.id) notifiedUserIds.add(task.createdById);
+
+    for (const userId of notifiedUserIds) {
+      notifyCommentAdded({
+        userId,
+        taskTitle: task.title,
+        taskId,
+        projectId: task.projectId,
+        commenterName: req.user.name
+      }).catch(() => {});
+    }
+  }
 
   res.status(201).json({ success: true, data: comment });
 });

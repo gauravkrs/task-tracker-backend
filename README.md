@@ -10,6 +10,7 @@ A complete backend for a task tracking and team collaboration application built 
 - Task CRUD with assignment, status updates, filtering, sorting, and search
 - Task comments for collaboration
 - Task attachments with local file storage
+- Real-time notifications via Socket.IO (task assigned, updated, comment added)
 - Centralized validation and error handling
 
 ## Tech Stack
@@ -21,6 +22,7 @@ A complete backend for a task tracking and team collaboration application built 
 - JWT + bcrypt
 - Zod validation
 - Multer file upload
+- Socket.IO (real-time notifications)
 
 ## Project Structure
 
@@ -122,6 +124,18 @@ Use `.env.example` as reference:
 - `GET /api/attachments/tasks/:taskId`
 - `DELETE /api/attachments/:id`
 
+### Notifications
+
+- `GET /api/notifications`
+- `PATCH /api/notifications/read-all`
+- `PATCH /api/notifications/:id/read`
+
+### Real-time (Socket.IO)
+
+- Connect to `ws://localhost:5000`
+- Listen to events: `notification`, `taskUpdated`
+- Emit: `joinProject` with projectId to receive project-scoped updates
+
 ## Task Query Parameters (`GET /api/tasks`)
 
 - `projectId`
@@ -147,4 +161,5 @@ Use `.env.example` as reference:
 
 - Attachment storage is local (`/uploads`) for MVP.
 - Database runs in local mock mode by default using SQLite (`dev.db`).
-- Real-time notifications and AI-assisted task drafting are optional extensions and can be added as next phase.
+- Real-time notifications via Socket.IO are implemented (task assignment, updates, comments).
+- AI-assisted task drafting is an optional extension that can be added as next phase.

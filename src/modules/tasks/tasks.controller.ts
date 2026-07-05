@@ -1,6 +1,7 @@
 import { prisma } from "../../config/prisma.js";
 import { ApiError } from "../../utils/apiError.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import { notifyTaskAssigned, notifyTaskUpdated } from "../../utils/notify.js";
 
 const getMembership = async (projectId, userId) => {
   const member = await prisma.projectMember.findUnique({
@@ -47,6 +48,16 @@ export const createTask = asyncHandler(async (req, res) => {
       project: { select: { id: true, name: true } }
     }
   });
+
+  if (assigneeId && assigneeId !== req.user.id) {
+    notifyTaskAssigned({
+      assigneeId,
+      taskTitle: title,
+      taskId: task.id,
+      projectId,
+      assignedByName: req.user.name
+    }).catch(() => {});
+  }
 
   res.status(201).json({ success: true, data: task });
 });
@@ -218,6 +229,16 @@ export const assignTask = asyncHandler(async (req, res) => {
     where: { id },
     data: { assigneeId }
   });
+
+  if (assigneeId && assigneeId !== req.user.id) {
+    notifyTaskAssigned({
+      assigneeId,
+      taskTitle: existing.title,
+      taskId: id,
+      projectId: existing.projectId,
+      assignedByName: req.user.name
+    }).catch(() => {});
+  }
 
   res.status(200).json({ success: true, data: task });
 });

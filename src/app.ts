@@ -13,6 +13,7 @@ import { projectRoutes } from "./modules/projects/projects.routes.js";
 import { taskRoutes } from "./modules/tasks/tasks.routes.js";
 import { commentRoutes } from "./modules/comments/comments.routes.js";
 import { attachmentRoutes } from "./modules/attachments/attachments.routes.js";
+import { notificationRoutes } from "./modules/notifications/notifications.routes.js";
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.use("/api/projects", projectRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/comments", commentRoutes);
 app.use("/api/attachments", attachmentRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

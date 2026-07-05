@@ -1,8 +1,13 @@
+import http from "http";
 import app from "./app.js";
 import { env } from "./config/env.js";
 import { prisma } from "./config/prisma.js";
+import { initSocketServer } from "./config/socket.js";
 
-const server = app.listen(env.port, () => {
+const httpServer = http.createServer(app);
+initSocketServer(httpServer);
+
+const server = httpServer.listen(env.port, () => {
   console.log(`Server running on http://localhost:${env.port}`);
 });
 
